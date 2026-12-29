@@ -13,17 +13,29 @@ import sys
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.append(APP_DIR)
+
+# 项目根目录（app/ 的上一级）。部署到 Streamlit Cloud 后启动目录不固定，
+# 用 __file__ 推导可保证向量库、.env 始终定位到正确位置
+BASE_DIR = os.path.dirname(APP_DIR)
+
 from zhipuai_llm import ZhipuaiLLM
 from zhipuai_embedding import ZhipuAIEmbeddings
 from langchain_community.vectorstores import Chroma
 
-load_dotenv()  # 读取项目根目录下的 .env 文件，加载 ZHIPUAI_API_KEY 等环境变量
+# 密钥加载：先读项目根目录的 .env（本地开发用），
+# 再用 Streamlit Cloud 控制台配置的 Secrets 覆盖（云端没有 .env 文件）
+load_dotenv(os.path.join(BASE_DIR, '.env'))
+try:
+    if "ZHIPUAI_API_KEY" in st.secrets:
+        os.environ["ZHIPUAI_API_KEY"] = st.secrets["ZHIPUAI_API_KEY"]
+except Exception:
+    pass  # 本地没有 .streamlit/secrets.toml 时会抛异常，忽略即可
 
 def get_retriever():
     # 定义 Embeddings
     embedding = ZhipuAIEmbeddings()
     # 向量数据库持久化路径
-    persist_directory = 'data_base/vector_db/chroma'
+    persist_directory = os.path.join(BASE_DIR, 'data_base', 'vector_db', 'chroma')
     # 加载数据库
     vectordb = Chroma(
         persist_directory=persist_directory,
@@ -92,6 +104,14 @@ def gen_response(chain, input, chat_history):
 def main():
     st.markdown('### 🦜🔗 动手学大模型应用开发')
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+    # 云端没有 .env，密钥来自控制台 Secrets；缺失时给出明确提示而不是直接报错
+    if not os.environ.get("ZHIPUAI_API_KEY"):
+        st.error(
+            "未找到 ZHIPUAI_API_KEY。请在 Streamlit Cloud 的 "
+            "App settings → Secrets 中填写：ZHIPUAI_API_KEY = \"你的密钥\""
+        )
+        st.stop()
+
     # 用于跟踪对话历史
     # messages是字符串列表
     if "messages" not in st.session_state:

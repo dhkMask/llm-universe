@@ -1,16 +1,10 @@
-langchain==0.3.0
-langchain-community==0.3.0
-langchain-text-splitters==0.3.0
-langchain-core==0.3.0
-langchain-openai==0.2.0
-langchain-chroma==0.1.4
-python-dotenv==1.0.1
-spark-ai-python==0.4.5
-zhipuai==2.1.5.20250106
-qianfan==0.4.12.3
-unstructured==0.16.23
-pymupdf==1.25.3
-markdown==3.7
+# Streamlit Cloud 部署依赖：只保留应用运行必需的最小集合，
+# 避免安装 qianfan / unstructured / spark-ai-python 等 notebook 专用重型包导致构建失败。
+# 本地 notebook 与重建向量库的完整依赖见 requirements-notebooks.txt
 streamlit==1.43.0
-jieba==0.42.1
+langchain-core==0.3.0
+langchain-community==0.3.0
+chromadb==0.5.23
+zhipuai==2.1.5.20250106
+python-dotenv==1.0.1
 pydantic==2.10.6
