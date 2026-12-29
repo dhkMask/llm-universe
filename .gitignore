@@ -1,0 +1,10 @@
+# 含真实 API Key，绝对不能存档
+.env
+.streamlit/secrets.toml
+
+# Python 自动生成的缓存
+__pycache__/
+*.py[cod]
+
+# 建库用的原始文档，39MB，应用运行用不到
+data_base/knowledge_db/
