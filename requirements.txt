@@ -16,3 +16,9 @@ httpcore==1.0.9
 anyio==4.15.1
 sniffio==1.3.1
 h11==0.16.0
+
+# numpy / pyarrow 必须成对钉住：云端镜像预装的 pyarrow 若与 numpy 2.x 混用，
+# 在 st.write_stream 触发 pyarrow 导入时会抛 ImportError（二进制 ABI 不兼容）。
+# 下面两个版本是本机已验证可正常运行的组合
+numpy==1.26.4
+pyarrow==25.0.1
